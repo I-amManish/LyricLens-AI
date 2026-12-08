@@ -1,0 +1,28 @@
+flowchart TD
+    A[Connect PC Audio] --> B[Browser Sharing Dialog]
+
+    B --> C{Sharing Authorized?}
+
+    C -->|No| D[Display Capture Error]
+    C -->|Yes| E[Receive MediaStream]
+
+    E --> F{Live Audio Track Available?}
+
+    F -->|No| G[Release Capture Tracks]
+    G --> D
+
+    F -->|Yes| H[Disable Unused Video Tracks]
+
+    H --> I[Pause Local Music]
+    I --> J[Connect MediaStream Audio Source]
+
+    J --> K[Web Audio Analysis]
+    K --> L[Live Audio Monitor]
+
+    L --> M{Disconnected or Sharing Ended?}
+
+    M -->|No| K
+    M -->|Yes| N[Stop Capture Tracks]
+
+    N --> O[Disconnect Audio Analysis]
+    O --> P[Reset Audio Metrics]

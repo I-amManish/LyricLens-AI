@@ -1,0 +1,33 @@
+flowchart TD
+    A[Feature Requirements] --> B[Feature Branch]
+
+    B --> C[Write Automated Tests]
+
+    C --> D{Expected RED Failure?}
+
+    D -->|No| E[Review Test Requirements]
+    E --> C
+
+    D -->|Yes| F[Implement Feature]
+
+    F --> G{GREEN Tests Pass?}
+
+    G -->|No| H[Systematic Debugging]
+    H --> F
+
+    G -->|Yes| I[Refactor if Required]
+
+    I --> J[Full Regression Tests]
+
+    J --> K{All Tests Pass?}
+
+    K -->|No| H
+    K -->|Yes| L[ESLint Verification]
+
+    L --> M[Production Build]
+    M --> N[Manual Browser Verification]
+
+    N --> O[Git Commit]
+    O --> P[Push Feature Branch]
+
+    P --> Q[Review and Merge]

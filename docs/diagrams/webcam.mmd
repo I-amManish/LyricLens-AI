@@ -1,0 +1,17 @@
+flowchart TD
+    A[Enable Camera] --> B[Request Browser Permission]
+
+    B --> C{Permission Granted?}
+
+    C -->|No| D[Display Camera Error]
+    C -->|Yes| E[Create MediaStream]
+
+    E --> F[Attach Stream to Video Element]
+    F --> G[Display Mirrored Camera]
+
+    G --> H{Disable Camera or Unmount?}
+
+    H -->|No| G
+    H -->|Yes| I[Stop MediaStream Tracks]
+
+    I --> J[Release Camera Resources]

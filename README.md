@@ -147,33 +147,9 @@ The current implementation includes:
 
 LyricLens AI combines independent camera, gesture, music, and audio analysis modules through a shared studio interface.
 
-```mermaid
-flowchart TD
-    U[User] --> S[LyricLens AI Studio]
+![architecture](docs/diagrams/architecture.svg)
 
-    S --> C[Webcam Engine]
-    S --> M[Music Engine]
-
-    C --> V[Live Camera Workspace]
-    C --> H[MediaPipe Hand Tracking]
-
-    H --> G[Gesture Controller]
-    G --> S
-
-    M --> L[Local Music]
-    M --> P[Authorized PC Audio]
-
-    L --> A[Audio Analysis Engine]
-    P --> A
-
-    A --> B[Adaptive Beat Detector]
-    A --> D[Live Audio Monitor]
-
-    B --> D
-
-    A -. Future .-> X[Music Reactive Visualizer]
-    B -. Future .-> X
-```
+[View editable Mermaid source](docs/diagrams/architecture.mmd)
 
 The application uses a modular architecture to keep individual features independently testable and maintainable.
 
@@ -183,25 +159,9 @@ The application uses a modular architecture to keep individual features independ
 
 The webcam engine manages camera permission, video streaming, display, and resource cleanup.
 
-```mermaid
-flowchart TD
-    A[Enable Camera] --> B[Request Browser Permission]
+![webcam](docs/diagrams/webcam.svg)
 
-    B --> C{Permission Granted?}
-
-    C -->|No| D[Display Camera Error]
-    C -->|Yes| E[Create MediaStream]
-
-    E --> F[Attach Stream to Video Element]
-    F --> G[Display Mirrored Camera]
-
-    G --> H{Disable Camera or Unmount?}
-
-    H -->|No| G
-    H -->|Yes| I[Stop MediaStream Tracks]
-
-    I --> J[Release Camera Resources]
-```
+[View editable Mermaid source](docs/diagrams/webcam.mmd)
 
 Camera access requires explicit browser permission. Camera resources are released when the camera is disabled or its owning component is unmounted.
 
@@ -211,36 +171,9 @@ MediaPipe Hand Landmarker processes webcam frames locally and extracts hand land
 
 The index fingertip controls the interaction cursor, while a thumb-index pinch activates supported interface controls.
 
-```mermaid
-flowchart TD
-    A[Webcam Frames] --> B[MediaPipe Hand Landmarker]
+![gestures](docs/diagrams/gestures.svg)
 
-    B --> C{Hand Detected?}
-
-    C -->|No| D[Clear Fingertip Marker]
-    C -->|Yes| E[Extract Hand Landmarks]
-
-    E --> F[Extract Index Fingertip]
-    F --> G[Map Mirrored Video Coordinates]
-
-    G --> H[Display Green Fingertip Cursor]
-
-    H --> I{New Pinch Detected?}
-
-    I -->|No| A
-    I -->|Yes| J[Lock Interaction Position]
-
-    J --> K{Supported Button Targeted?}
-
-    K -->|Yes| L[Activate Button]
-    K -->|No| M[No Action]
-
-    L --> N[Wait for Pinch Release]
-    M --> N
-
-    N --> A
-    D --> A
-```
+[View editable Mermaid source](docs/diagrams/gestures.mmd)
 
 The gesture system reuses the existing webcam stream instead of requesting an additional camera stream.
 
@@ -252,35 +185,9 @@ Browser-protected operations still require genuine user interaction.
 
 Local audio files are loaded into an HTML audio element using browser-generated object URLs.
 
-```mermaid
-flowchart TD
-    A[Select Local Music] --> B{Valid Audio File?}
+![music-playback](docs/diagrams/music-playback.svg)
 
-    B -->|No| C[Display Error]
-    B -->|Yes| D[Create Object URL]
-
-    D --> E[Disconnect PC Audio if Active]
-    E --> F[Load HTML Audio Element]
-
-    F --> G{Replacing Existing Track?}
-
-    G -->|No| H[Wait for Play]
-    G -->|Yes| I[Automatic Playback]
-
-    H --> I
-
-    I --> J[Music Playback]
-    J --> K[Audio Analysis Engine]
-    J --> L[Playback Controls]
-
-    L --> M[Play and Pause]
-    L --> N[Seek]
-    L --> O[Volume Adjustment]
-
-    M --> P{Playback Paused?}
-    P -->|Yes| Q[Stop Audio Analysis]
-    P -->|No| K
-```
+[View editable Mermaid source](docs/diagrams/music-playback.mmd)
 
 The first selected track waits for the user to press Play. Replacing an existing track automatically starts playback.
 
@@ -290,36 +197,9 @@ Previous object URLs are released to avoid unnecessary memory usage.
 
 The PC audio feature captures authorized audio through the browser Screen Capture API.
 
-```mermaid
-flowchart TD
-    A[Connect PC Audio] --> B[Browser Sharing Dialog]
+![pc-audio](docs/diagrams/pc-audio.svg)
 
-    B --> C{Sharing Authorized?}
-
-    C -->|No| D[Display Capture Error]
-    C -->|Yes| E[Receive MediaStream]
-
-    E --> F{Live Audio Track Available?}
-
-    F -->|No| G[Release Capture Tracks]
-    G --> D
-
-    F -->|Yes| H[Disable Unused Video Tracks]
-
-    H --> I[Pause Local Music]
-    I --> J[Connect MediaStream Audio Source]
-
-    J --> K[Web Audio Analysis]
-    K --> L[Live Audio Monitor]
-
-    L --> M{Disconnected or Sharing Ended?}
-
-    M -->|No| K
-    M -->|Yes| N[Stop Capture Tracks]
-
-    N --> O[Disconnect Audio Analysis]
-    O --> P[Reset Audio Metrics]
-```
+[View editable Mermaid source](docs/diagrams/pc-audio.mmd)
 
 Captured PC audio is analyzed without routing it through an additional speaker output.
 
@@ -329,39 +209,9 @@ LyricLens AI does not bypass browser permissions or directly control external mu
 
 The audio engine uses the Web Audio API to extract time-domain and frequency-domain information from an active audio source.
 
-```mermaid
-flowchart TD
-    A[Local Music] --> C[Web Audio API]
-    B[Authorized PC Audio] --> C
+![audio-analysis](docs/diagrams/audio-analysis.svg)
 
-    C --> D[AnalyserNode]
-
-    D --> E[Time Domain Samples]
-    D --> F[Frequency Domain Samples]
-
-    E --> G[Calculate RMS]
-    E --> H[Calculate Energy]
-
-    F --> I[Calculate Bass]
-    F --> J[Calculate Midrange]
-    F --> K[Calculate Treble]
-
-    I --> L[Adaptive Beat Detector]
-
-    L --> M[Beat Count]
-    L --> N[Beat Strength]
-
-    G --> O[Audio Metrics Context]
-    H --> O
-    I --> O
-    J --> O
-    K --> O
-    M --> O
-    N --> O
-
-    O --> P[Live Audio Monitor]
-    O -. Future .-> Q[Reactive Visual Effects]
-```
+[View editable Mermaid source](docs/diagrams/audio-analysis.mmd)
 
 #### Audio Metrics
 
@@ -433,40 +283,9 @@ The current beat detector uses adaptive bass-onset detection.
 
 A beat is detected when bass amplitude exceeds an adaptive threshold, the amplitude increase is sufficient, and the minimum beat interval has elapsed.
 
-```mermaid
-flowchart TD
-    A[Read Bass Amplitude and Timestamp] --> B{Valid Input?}
+![beat-detection](docs/diagrams/beat-detection.svg)
 
-    B -->|No| C[Reject Sample]
-    B -->|Yes| D{Baseline Initialized?}
-
-    D -->|No| E[Initialize Baseline and Previous Bass]
-    D -->|Yes| F[Calculate Adaptive Threshold]
-
-    F --> G{Bass Exceeds Threshold?}
-
-    G -->|No| H[No Beat]
-    G -->|Yes| I{Sufficient Bass Increase?}
-
-    I -->|No| H
-    I -->|Yes| J{Minimum Beat Interval Elapsed?}
-
-    J -->|No| H
-    J -->|Yes| K[Detect Beat]
-
-    K --> L[Calculate Normalized Strength]
-    L --> M[Increment Session Beat Count]
-
-    H --> N[Update Baseline and Previous Bass]
-    M --> N
-
-    N --> O[Continue Audio Sampling]
-
-    C --> O
-    E --> O
-
-    O --> A
-```
+[View editable Mermaid source](docs/diagrams/beat-detection.mmd)
 
 #### Adaptive Threshold
 
@@ -522,41 +341,9 @@ The current algorithm estimates bass onsets rather than complete musical rhythm 
 
 LyricLens AI follows incremental, test-driven development.
 
-```mermaid
-flowchart TD
-    A[Feature Requirements] --> B[Feature Branch]
+![development-workflow](docs/diagrams/development-workflow.svg)
 
-    B --> C[Write Automated Tests]
-
-    C --> D{Expected RED Failure?}
-
-    D -->|No| E[Review Test Requirements]
-    E --> C
-
-    D -->|Yes| F[Implement Feature]
-
-    F --> G{GREEN Tests Pass?}
-
-    G -->|No| H[Systematic Debugging]
-    H --> F
-
-    G -->|Yes| I[Refactor if Required]
-
-    I --> J[Full Regression Tests]
-
-    J --> K{All Tests Pass?}
-
-    K -->|No| H
-    K -->|Yes| L[ESLint Verification]
-
-    L --> M[Production Build]
-    M --> N[Manual Browser Verification]
-
-    N --> O[Git Commit]
-    O --> P[Push Feature Branch]
-
-    P --> Q[Review and Merge]
-```
+[View editable Mermaid source](docs/diagrams/development-workflow.mmd)
 
 The workflow prioritizes correctness, minimal implementation, regression protection, and evidence-based verification.
 

@@ -1,0 +1,27 @@
+flowchart TD
+    A[Select Local Music] --> B{Valid Audio File?}
+
+    B -->|No| C[Display Error]
+    B -->|Yes| D[Create Object URL]
+
+    D --> E[Disconnect PC Audio if Active]
+    E --> F[Load HTML Audio Element]
+
+    F --> G{Replacing Existing Track?}
+
+    G -->|No| H[Wait for Play]
+    G -->|Yes| I[Automatic Playback]
+
+    H --> I
+
+    I --> J[Music Playback]
+    J --> K[Audio Analysis Engine]
+    J --> L[Playback Controls]
+
+    L --> M[Play and Pause]
+    L --> N[Seek]
+    L --> O[Volume Adjustment]
+
+    M --> P{Playback Paused?}
+    P -->|Yes| Q[Stop Audio Analysis]
+    P -->|No| K

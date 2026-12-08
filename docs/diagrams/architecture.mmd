@@ -1,0 +1,25 @@
+flowchart TD
+    U[User] --> S[LyricLens AI Studio]
+
+    S --> C[Webcam Engine]
+    S --> M[Music Engine]
+
+    C --> V[Live Camera Workspace]
+    C --> H[MediaPipe Hand Tracking]
+
+    H --> G[Gesture Controller]
+    G --> S
+
+    M --> L[Local Music]
+    M --> P[Authorized PC Audio]
+
+    L --> A[Audio Analysis Engine]
+    P --> A
+
+    A --> B[Adaptive Beat Detector]
+    A --> D[Live Audio Monitor]
+
+    B --> D
+
+    A -. Future .-> X[Music Reactive Visualizer]
+    B -. Future .-> X

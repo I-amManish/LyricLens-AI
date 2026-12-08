@@ -1,0 +1,31 @@
+flowchart TD
+    A[Local Music] --> C[Web Audio API]
+    B[Authorized PC Audio] --> C
+
+    C --> D[AnalyserNode]
+
+    D --> E[Time Domain Samples]
+    D --> F[Frequency Domain Samples]
+
+    E --> G[Calculate RMS]
+    E --> H[Calculate Energy]
+
+    F --> I[Calculate Bass]
+    F --> J[Calculate Midrange]
+    F --> K[Calculate Treble]
+
+    I --> L[Adaptive Beat Detector]
+
+    L --> M[Beat Count]
+    L --> N[Beat Strength]
+
+    G --> O[Audio Metrics Context]
+    H --> O
+    I --> O
+    J --> O
+    K --> O
+    M --> O
+    N --> O
+
+    O --> P[Live Audio Monitor]
+    O -. Future .-> Q[Reactive Visual Effects]
