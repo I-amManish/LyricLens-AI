@@ -13,6 +13,7 @@ import useCamera from "./useCamera";
 
 import MusicPlayer from "../audio/MusicPlayer";
 import PlaybackOverlay from "../audio/PlaybackOverlay";
+import AudioMonitor from "../audio/analysis/AudioMonitor";
 
 import {
   useGestures,
@@ -128,12 +129,12 @@ export default function CameraStage() {
           gap-3
         "
       >
-        {/* Top-left: audio sources */}
+        {/* Audio sources */}
         <div className="min-w-0 flex-1">
           <MusicPlayer />
         </div>
 
-        {/* Top-right: camera and artwork controls */}
+        {/* Camera and artwork controls */}
         <div
           className="
             ml-auto
@@ -144,7 +145,6 @@ export default function CameraStage() {
             gap-2
           "
         >
-          {/* Camera controls */}
           <div
             role="group"
             aria-label="Camera controls"
@@ -275,6 +275,9 @@ export default function CameraStage() {
           py-4
         "
       >
+        {/* Real-time audio analysis monitor */}
+        <AudioMonitor />
+
         {!cameraOn && (
           <>
             <div className="glass-panel mb-3 grid size-16 shrink-0 place-items-center rounded-full">
@@ -318,7 +321,7 @@ export default function CameraStage() {
         )}
       </div>
 
-      {/* Completely transparent playback overlay */}
+      {/* Transparent playback overlay */}
       <PlaybackOverlay />
     </section>
   );

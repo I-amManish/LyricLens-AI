@@ -1,8 +1,19 @@
 
-import type { ReactNode } from "react";
+import { useEffect } from "react";
+
+import type {
+  ChangeEvent,
+  ReactNode,
+} from "react";
 
 import useMusicPlayer from "./useMusicPlayer";
 import usePcAudio from "./usePcAudio";
+
+import AudioAnalysisProvider from "./analysis/AudioAnalysisProvider";
+
+import {
+  useAudioAnalysisActions,
+} from "./analysis/audioAnalysisContext";
 
 import { MusicContext } from "./musicContext";
 
@@ -14,10 +25,10 @@ interface MusicProviderProps {
   children: ReactNode;
 }
 
-export default function MusicProvider({
+function MusicProviderContent({
   children,
 }: MusicProviderProps) {
-  // Keep DOM refs inside the provider.
+  // Existing local music engine.
   const {
     audioRef,
     musicInputRef,
@@ -46,7 +57,18 @@ export default function MusicProvider({
     handleMusicError,
   } = useMusicPlayer();
 
+  // Existing PC audio engine.
   const pc = usePcAudio();
+
+  // Audio analysis controls.
+  const {
+    prepare,
+    startLocal,
+    startStream,
+    stop,
+  } = useAudioAnalysisActions();
+
+  const pcStream = pc.stream;
 
   const localPlaybackDisabled =
     !musicUrl ||
@@ -69,25 +91,101 @@ export default function MusicProvider({
         ? "Local music"
         : "Connect an audio source";
 
+  // Synchronize the selected audio source
+  // with the analysis engine.
+  useEffect(() => {
+    if (pcStream) {
+      void startStream(pcStream);
+
+      return;
+    }
+
+    const audio = audioRef.current;
+
+    if (isPlaying && musicUrl && audio) {
+      void startLocal(audio);
+
+      return;
+    }
+
+    stop();
+  }, [
+    pcStream,
+    isPlaying,
+    musicUrl,
+    audioRef,
+    startLocal,
+    startStream,
+    stop,
+  ]);
+
+  // Prepare audio analysis while handling
+  // a genuine user interaction.
+  function selectMusicFile() {
+    void prepare();
+
+    openMusicSelector();
+  }
+
+  function selectMusic(
+    event: ChangeEvent<HTMLInputElement>
+  ) {
+    handleMusicSelection(
+      event,
+      () => {
+        pc.disconnectPcAudio();
+
+        void prepare();
+      }
+    );
+  }
+
+  async function toggleLocalPlayback() {
+    if (localPlaybackDisabled) {
+      return;
+    }
+
+    if (!localIsPlaying) {
+      void prepare();
+    }
+
+    await togglePlayback();
+  }
+
   function togglePcAudio() {
     if (pc.pcConnected) {
       pc.disconnectPcAudio();
-    } else {
-      void pc.connectPcAudio(
-        pausePlayback
-      );
+
+      return;
     }
+
+    if (pc.pcLoading) {
+      return;
+    }
+
+    // Do not await preparation here.
+    // Screen/audio sharing requires direct
+    // browser user activation.
+    void prepare();
+
+    void pc.connectPcAudio(
+      pausePlayback
+    );
   }
 
-  // Share UI state and actions, not DOM refs.
+  // Expose existing playback state and controls.
+  // Live audio metrics use a separate context.
   const contextValue: MusicContextValue = {
     local: {
       currentTime,
       duration,
       volume,
       musicError,
-      openMusicSelector,
-      togglePlayback,
+
+      openMusicSelector: selectMusicFile,
+
+      togglePlayback: toggleLocalPlayback,
+
       handleSeek,
       handleVolumeChange,
     },
@@ -114,15 +212,10 @@ export default function MusicProvider({
         accept="audio/*"
         aria-label="Select music file"
         className="hidden"
-        onChange={(event) =>
-          handleMusicSelection(
-            event,
-            pc.disconnectPcAudio
-          )
-        }
+        onChange={selectMusic}
       />
 
-      {/* Single local audio engine */}
+      {/* Single local audio element */}
       <audio
         ref={audioRef}
         aria-label="Music audio"
@@ -150,5 +243,17 @@ export default function MusicProvider({
 
       {children}
     </MusicContext.Provider>
+  );
+}
+
+export default function MusicProvider({
+  children,
+}: MusicProviderProps) {
+  return (
+    <AudioAnalysisProvider>
+      <MusicProviderContent>
+        {children}
+      </MusicProviderContent>
+    </AudioAnalysisProvider>
   );
 }
