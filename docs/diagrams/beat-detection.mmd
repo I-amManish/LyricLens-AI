@@ -1,0 +1,32 @@
+flowchart TD
+    A[Read Bass Amplitude and Timestamp] --> B{Valid Input?}
+
+    B -->|No| C[Reject Sample]
+    B -->|Yes| D{Baseline Initialized?}
+
+    D -->|No| E[Initialize Baseline and Previous Bass]
+    D -->|Yes| F[Calculate Adaptive Threshold]
+
+    F --> G{Bass Exceeds Threshold?}
+
+    G -->|No| H[No Beat]
+    G -->|Yes| I{Sufficient Bass Increase?}
+
+    I -->|No| H
+    I -->|Yes| J{Minimum Beat Interval Elapsed?}
+
+    J -->|No| H
+    J -->|Yes| K[Detect Beat]
+
+    K --> L[Calculate Normalized Strength]
+    L --> M[Increment Session Beat Count]
+
+    H --> N[Update Baseline and Previous Bass]
+    M --> N
+
+    N --> O[Continue Audio Sampling]
+
+    C --> O
+    E --> O
+
+    O --> A

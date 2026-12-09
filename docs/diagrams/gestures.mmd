@@ -1,0 +1,28 @@
+flowchart TD
+    A[Webcam Frames] --> B[MediaPipe Hand Landmarker]
+
+    B --> C{Hand Detected?}
+
+    C -->|No| D[Clear Fingertip Marker]
+    C -->|Yes| E[Extract Hand Landmarks]
+
+    E --> F[Extract Index Fingertip]
+    F --> G[Map Mirrored Video Coordinates]
+
+    G --> H[Display Green Fingertip Cursor]
+
+    H --> I{New Pinch Detected?}
+
+    I -->|No| A
+    I -->|Yes| J[Lock Interaction Position]
+
+    J --> K{Supported Button Targeted?}
+
+    K -->|Yes| L[Activate Button]
+    K -->|No| M[No Action]
+
+    L --> N[Wait for Pinch Release]
+    M --> N
+
+    N --> A
+    D --> A
